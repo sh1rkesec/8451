@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dangling CNAME Assessment — fsopt.pages.8451.com (GitHub Pages)</title>
+<style>
+  :root{--bg:#0d1117;--card:#161b22;--line:#30363d;--fg:#e6edf3;--mut:#9da7b3;
+        --red:#f85149;--amber:#d29922;--green:#3fb950;--blue:#58a6ff;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+  .wrap{max-width:960px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:26px;margin:0 0 4px}
+  h2{font-size:19px;margin:34px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+  h3{font-size:15px;margin:20px 0 6px;color:var(--blue)}
+  .sub{color:var(--mut);margin:0 0 20px}
+  .verdict{border-radius:10px;padding:16px 18px;margin:18px 0;border:1px solid}
+  .verdict.bad{background:rgba(210,153,34,.08);border-color:var(--amber)}
+  .verdict b{color:var(--amber)}
+  .pill{display:inline-block;font:12px/1 var(--mono);padding:4px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mut);margin:2px 4px 2px 0}
+  .pill.high{color:var(--red);border-color:var(--red)}
+  .pill.na{color:var(--amber);border-color:var(--amber)}
+  .pill.ok{color:var(--green);border-color:var(--green)}
+  table{border-collapse:collapse;width:100%;margin:10px 0;font-size:14px}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:var(--card);color:var(--mut);font-weight:600}
+  code{font-family:var(--mono);background:#1f2630;padding:1px 5px;border-radius:4px;font-size:13px}
+  pre{background:#010409;border:1px solid var(--line);border-radius:8px;padding:14px 16px;overflow:auto;font:13px/1.55 var(--mono)}
+  pre .c{color:#6e7681}
+  .step{counter-increment:s;position:relative;padding-left:34px;margin:12px 0}
+  .step::before{content:counter(s);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;
+    background:var(--blue);color:#000;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+  ol.steps{list-style:none;counter-reset:s;padding:0}
+  .kv{color:var(--mut)} .kv b{color:var(--fg)}
+  footer{margin-top:40px;color:var(--mut);font-size:12px;border-top:1px solid var(--line);padding-top:14px}
+  .tag{color:var(--green)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>Dangling CNAME Assessment — <code>fsopt.pages.8451.com</code></h1>
+  <p class="sub">GitHub Pages dangling-CNAME candidate · The Kroger Co. VDP (84.51° / 8451.com) · prepared by dj_aniket</p>
+
+  <div>
+    <span class="pill high">scanner severity: high</span>
+    <span class="pill na">real impact: NOT EXPLOITABLE</span>
+    <span class="pill">class: subdomain-takeover (candidate)</span>
+    <span class="pill">scope: *.8451.com (pages.* eligibility TBD)</span>
+  </div>
+
+  <div class="verdict bad">
+    <b>FINAL VERDICT — Not exploitable (false positive).</b><br>
+    <code>fsopt.pages.8451.com</code> shows every surface signal of a GitHub Pages takeover (dangling CNAME + "Site not found" 404), and both <code>nuclei</code> and <code>subzy</code> flag it. <b>However it cannot be claimed by an attacker</b> because the <code>8451llc</code> GitHub organization has <b>verified the parent domains</b> (<code>8451.com</code> and <code>pages.8451.com</code>) with GitHub. A verified domain blocks any other account from attaching the domain — or its subdomains — as a Pages custom domain. This is the documented GitHub edge case in
+    <a href="https://github.com/EdOverflow/can-i-take-over-xyz" style="color:var(--blue)">can-i-take-over-xyz #37 / #68</a>. <b>Do not submit as a takeover.</b> At most a low-severity DNS-hygiene note (retire the dangling record).
+  </div>
+
+  <h2>1. Asset &amp; how it was exposed</h2>
+  <p class="kv"><b>Host:</b> <code>fsopt.pages.8451.com</code> &nbsp;·&nbsp; <b>CNAME →</b> <code>8451llc.github.io</code> (GitHub Pages, <code>185.199.108–111.153</code>)</p>
+  <p>Exposure chain — how it surfaced during recon:</p>
+  <ol class="steps">
+    <li class="step"><b>Subdomain enumeration</b> of the in-scope root <code>*.8451.com</code> discovered <code>fsopt.pages.8451.com</code> among ~91 hosts on the <code>pages.8451.com</code> deployment platform.</li>
+    <li class="step"><b>DNS resolution</b> showed the host is a <code>CNAME</code> to <code>8451llc.github.io</code> — i.e. it delegates to GitHub Pages, a third-party service.</li>
+    <li class="step"><b>HTTP check</b> returned <code>404</code> with GitHub's unclaimed-resource page: <i>"There isn't a GitHub Pages site here."</i> — meaning no GitHub repo currently serves this custom domain (a <b>dangling</b> delegation).</li>
+    <li class="step">The combination (delegated-to-provider + provider says "nothing here") is what takeover scanners fingerprint as a candidate.</li>
+  </ol>
+
+  <h2>2. The takeover condition — textbook vs. reality</h2>
+  <table>
+    <tr><th>Condition (GitHub Pages)</th><th>Met here?</th></tr>
+    <tr><td><code>sub.victim.com</code> CNAME → <code>&lt;org&gt;.github.io</code></td><td class="tag">YES — → 8451llc.github.io</td></tr>
+    <tr><td>No repo/site currently claims the custom domain (404 "Site not found")</td><td class="tag">YES — 404 observed</td></tr>
+    <tr><td><b>Domain is NOT verified by the org</b> (the deciding factor since GitHub's 2020 fix)</td><td style="color:var(--red)"><b>NO — domain IS verified → takeover blocked</b></td></tr>
+  </table>
+  <p>The classic two-line condition (<i>"CNAME to github.io + repo doesn't exist"</i>) is the <b>pre-2020</b> version. GitHub added <b>domain verification</b> specifically to stop it: once an organization verifies a domain, nobody else can bind that domain or its subdomains to their Pages site.</p>
+
+  <h3>Proof the domain is verified (the kill-shot)</h3>
+<pre><span class="c"># GitHub domain-verification challenge TXT records exist for the org on the parent domains:</span>
+$ dig +short _github-pages-challenge-8451llc.pages.8451.com TXT
+"910bd0334b796282e706a1d094cf7e"
+
+$ dig +short _github-pages-challenge-8451llc.8451.com TXT
+"3407c38d6e9b7e09ed27d61490d8be"
+
+$ dig +short _github-challenge-8451llc.8451.com TXT
+"c606408302"</pre>
+  <p>Because <code>pages.8451.com</code> is verified by <code>8451llc</code>, an attacker creating a repo with a <code>CNAME</code> file for <code>fsopt.pages.8451.com</code> will be <b>rejected</b> by GitHub. Not claimable → not exploitable.</p>
+
+  <h2>3. Steps to reproduce (detection)</h2>
+  <p>These reproduce the <b>detection</b> only. They are safe, read-only DNS/HTTP lookups. No claim/registration was or should be attempted.</p>
+
+  <h3>3a. Manual DNS + HTTP</h3>
+<pre><span class="c"># 1) Confirm the delegation to GitHub Pages</span>
+$ dig +short fsopt.pages.8451.com CNAME
+8451llc.github.io.
+
+<span class="c"># 2) Confirm the unclaimed-resource page (do NOT treat 404 alone as proof)</span>
+$ curl -s -I https://fsopt.pages.8451.com/
+HTTP/2 404
+$ curl -s https://fsopt.pages.8451.com/ | grep -i "github pages site here"
+    &lt;strong&gt;There isn't a GitHub Pages site here.&lt;/strong&gt;
+
+<span class="c"># 3) DECIDING CHECK — is the domain verified? (if a TXT exists, it's NOT takeoverable)</span>
+$ dig +short _github-pages-challenge-8451llc.pages.8451.com TXT
+"910bd0334b796282e706a1d094cf7e"   <span class="c"># &lt;-- present =&gt; blocked</span></pre>
+
+  <h3>3b. nuclei (flags it — fingerprint only)</h3>
+<pre><span class="c"># command</span>
+$ nuclei -u https://fsopt.pages.8451.com -tags takeover
+<span class="c"># or against a list:</span>
+$ nuclei -l candidates.txt -tags takeover -o nuclei_takeovers.txt
+
+<span class="c"># result</span>
+[github-takeover] [http] [high] https://fsopt.pages.8451.com ["8451llc.github.io"]</pre>
+
+  <p class="kv">The template it matches — <code>nuclei-templates/http/takeovers/github-takeover.yaml</code> — only looks for the 404 string. It has <b>no</b> verification check, which is why it reports a false positive here:</p>
+<pre>id: github-takeover
+info:
+  name: Github Takeover Detection
+  severity: high
+  reference: [ https://github.com/EdOverflow/can-i-take-over-xyz ]
+  tags: takeover,github,vuln
+http:
+  - method: GET
+    path: [ "{{BaseURL}}" ]
+    matchers-condition: and
+    matchers:
+      - type: dsl
+        dsl: [ "Host != ip" ]
+      - type: word
+        condition: or
+        words:
+          - "There isn't a GitHub Pages site here."
+          - "The site configured at this address does not contain the requested file."
+          - "For root URLs (like &lt;code&gt;http://example.com/&lt;/code&gt;)"
+      - type: dsl
+        condition: and
+        dsl:
+          - '!contains(host,"github.com")'
+          - '!contains(host,"github.io")'
+    extractors:
+      - type: dsl
+        dsl: [ cname ]</pre>
+
+  <h3>3c. subzy (also flags it — same limitation)</h3>
+<pre><span class="c"># command (low-rate; do NOT use --concurrency 100 against a live program)</span>
+$ subzy run --targets candidates.txt --concurrency 1 --verify_ssl
+
+<span class="c"># result</span>
+[ VULNERABLE ]  -  fsopt.pages.8451.com  [ Github ]
+[ DISCUSSION ]  -  Issue #37 / Issue #68   <span class="c"># <-- these issues ARE the "may be a false positive" warning</span></pre>
+
+  <h2>4. Why both scanners are wrong here</h2>
+  <p>Neither <code>nuclei</code>'s <code>github-takeover</code> template nor <code>subzy</code>'s GitHub signature queries GitHub's domain-verification state — they match the public 404 page only. The <code>can-i-take-over-xyz</code> issues they cite (<b>#37, #68</b>) exist precisely to document that GitHub Pages is a <b>conditional / often-non-exploitable</b> case. The authoritative test is the <code>_github-pages-challenge-&lt;org&gt;</code> TXT record — present here → <b>not vulnerable</b>.</p>
+
+  <h2>5. Recommendation</h2>
+  <ul>
+    <li><b>Do not report as a subdomain takeover</b> — it is not exploitable (false positive).</li>
+    <li>Optional hygiene note to 84.51°/Kroger: remove the dangling <code>CNAME</code> for <code>fsopt.pages.8451.com</code> if the Pages site is retired, to reduce future risk and scanner noise.</li>
+    <li>Confirm whether <code>*.pages.8451.com</code> is even an eligible asset under the program before any further testing.</li>
+  </ul>
+
+  <footer>
+    Assessment artifact — detection/analysis only. No takeover was attempted or performed. All checks were read-only DNS/HTTP lookups against an in-scope host.
+    Tools: nuclei v3.9.0, subzy v1.2.0, dig 9.18. Reference: github.com/EdOverflow/can-i-take-over-xyz (#37, #68).
+    Prepared 2026-12-09 for the Kroger Co. VDP.
+  </footer>
+
+</div>
+</body>
+</html>
